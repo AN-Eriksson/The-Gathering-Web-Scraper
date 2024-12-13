@@ -27,6 +27,13 @@ export class Application {
   #webScraper
 
   /**
+   * The common available days for all persons.
+   *
+   * @type {Array<number>}
+   */
+  #commonAvailableDays
+
+  /**
    * Initializes an instance of the application.
    *
    * @param {string} url - The URL to scrape.
@@ -65,16 +72,20 @@ export class Application {
     const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
     const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
-    console.table(await this.checkAvailability(calendarLink))
+    const availabilityCalendar = await this.#getAvailability(calendarLink)
+    console.table(availabilityCalendar)
+
+    this.#commonAvailableDays = this.#getCommonAvailability(availabilityCalendar)
+    console.log(this.#commonAvailableDays)
   }
 
   /**
-   * Checks the availability of each person in their calendar.
+   * Gets the availability of each person.
    *
    * @param {string} calendarLink - The link to the calendar page.
    * @returns {Promise<Array<Array<string>>>} - A promise that resolves to an array of arrays containing available days for each person.
    */
-  async checkAvailability (calendarLink) {
+  async #getAvailability (calendarLink) {
     // Get the links from the calendar page.
     let calendarPageLinks = await Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
 
@@ -93,11 +104,29 @@ export class Application {
     await Promise.all(availabilityPromises)
     return availabilityCalendar
   }
+
+  /**
+   * Gets the common available days for all persons.
+   *
+   * @param {Array<Array<string>>} availabilityCalendar - The availability calendar for each person.
+   * @returns {Array<number>} - An array of indices representing the common available days.
+   */
+  #getCommonAvailability (availabilityCalendar) {
+    const daysInCalendar = 3
+    const commonAvailableDays = []
+
+    // Iterates over each day and checks if all persons are available that day.
+    // If so, the day index is pushed to the commonDays array.
+
+    for (let dayIndex = 0; dayIndex < daysInCalendar; dayIndex++) {
+      if (availabilityCalendar.every(personDays => personDays[dayIndex].toLowerCase() === 'ok')) {
+        commonAvailableDays.push(dayIndex)
+      }
+    }
+
+    return commonAvailableDays
+  }
 }
-
-// SCRAPE START URL
-
-// SCRAPE AVAILABLE DAYS
 
 // SCRAPE AVAILABLE MOVIES
 
