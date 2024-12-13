@@ -65,9 +65,34 @@ export class Application {
     const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
     const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
+    await this.checkAvailability(calendarLink)
+
+    // const availableDays = await Array.from(await this.#webScraper.scrape(calendarPageLinks[2], 'td')).map(day => day.textContent)
+    // console.log(availableDays)
+  }
+
+  /**
+   * Checks the availability of each person in their calendar.
+   *
+   * @param {string} calendarLink - The link to the calendar page.
+   */
+  async checkAvailability (calendarLink) {
     // Get the links from the calendar page.
-    const calendarPageLinks = await Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
-    console.log(calendarPageLinks)
+    let calendarPageLinks = await Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
+
+    // Construct absolute links to each persons calendar.
+    calendarPageLinks = calendarPageLinks.map(link => new URL(link, calendarLink).href)
+
+    // Scrapes the calendar page for available days and pushes them to an array of arrays containing all available days for each person.
+    const availabilityCalendar = []
+
+    const availabilityPromises = calendarPageLinks.map(async (link) => {
+      const availableDays = await Array.from(await this.#webScraper.scrape(link, 'td')).map(day => day.textContent)
+      availabilityCalendar.push(availableDays)
+    })
+
+    await Promise.all(availabilityPromises)
+    console.table(availabilityCalendar)
   }
 }
 
