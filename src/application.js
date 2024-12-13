@@ -65,16 +65,14 @@ export class Application {
     const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
     const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
-    await this.checkAvailability(calendarLink)
-
-    // const availableDays = await Array.from(await this.#webScraper.scrape(calendarPageLinks[2], 'td')).map(day => day.textContent)
-    // console.log(availableDays)
+    console.table(await this.checkAvailability(calendarLink))
   }
 
   /**
    * Checks the availability of each person in their calendar.
    *
    * @param {string} calendarLink - The link to the calendar page.
+   * @returns {Promise<Array<Array<string>>>} - A promise that resolves to an array of arrays containing available days for each person.
    */
   async checkAvailability (calendarLink) {
     // Get the links from the calendar page.
@@ -91,8 +89,9 @@ export class Application {
       availabilityCalendar.push(availableDays)
     })
 
+    // Wait for all promises to resolve and return the availability calendar.
     await Promise.all(availabilityPromises)
-    console.table(availabilityCalendar)
+    return availabilityCalendar
   }
 }
 
