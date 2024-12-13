@@ -20,12 +20,22 @@ export class Application {
   #url
 
   /**
+   * The Web scraper instance.
+   *
+   * @type {WebScraper}
+   */
+  #webScraper
+
+  /**
    * Initializes an instance of the application.
    *
    * @param {string} url - The URL to scrape.
    */
   constructor (url) {
     this.url = url
+
+    // Initialize the Web scraper.
+    this.#webScraper = new WebScraper()
   }
 
   /**
@@ -44,15 +54,20 @@ export class Application {
 
   /**
    * Runs the application.
-   *
+   *    *
    *
    */
   async run () {
-    const webScraper = new WebScraper(this.#url)
+    // Get the links from the first page.
+    const firstPageLinks = await Array.from(await this.#webScraper.scrape(this.#url, 'a')).map(link => link.href)
 
-    const links = await webScraper.scrape(this.#url, 'a')
+    const calendarLink = firstPageLinks.find(link => link.includes('calendar'))
+    const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
+    const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
-    console.log(links)
+    // Get the links from the calendar page.
+    const calendarPageLinks = await Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
+    console.log(calendarPageLinks)
   }
 }
 

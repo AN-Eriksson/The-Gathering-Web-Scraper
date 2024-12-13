@@ -32,14 +32,14 @@ export class WebScraper {
    *
    * @param {string} url - The URL to scrape.
    * @param {string} selector - The selector to use.
-   * @returns {string[]} - The unique extracted links.
+   * @returns {string[]} - The scraped content.
    */
   async scrape (url, selector) {
     const html = await this.#getHtml(url)
 
     const dom = new JSDOM(html)
 
-    return Array.from(dom.window.document.querySelectorAll(selector))
+    return dom.window.document.querySelectorAll(selector)
   }
 
   /**
