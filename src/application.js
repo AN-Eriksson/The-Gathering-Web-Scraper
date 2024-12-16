@@ -172,9 +172,10 @@ export class Application {
   }
 
   /**
-   * Fetches the movie alternatives and formats the data.
+   * Fetches the movie alternatives.
    *
    * @param {string} cinemaLink - The link to the cinema page.
+   * @returns {Promise<Array<object>>} - A promise that resolves to an array of objects containing the movie alternatives.
    */
   async #getMovieAlternatives (cinemaLink) {
     // Build URLs to fetch.
@@ -190,7 +191,18 @@ export class Application {
     // Wait for all promises to resolve.
     await Promise.all(fetchPromises)
 
-    console.log(movieAlternatives)
+    // Filter out the movie alternatives that are available.
+    const availableMovies = []
+
+    for (const movie of movieAlternatives) {
+      for (const show of movie) {
+        if (show.status === 1) {
+          const { status, ...showWithoutStatus } = show // Object destructuring to remove the status property.
+          availableMovies.push(showWithoutStatus)
+        }
+      }
+    }
+    return availableMovies
   }
 }
 
