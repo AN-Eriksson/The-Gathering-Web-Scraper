@@ -76,8 +76,8 @@ export class Application {
 
     // EXPERIMENT WITH CINEMA
 
-    const test = await this.#buildMovieAlternativesURLs(cinemaLink)
-    const test2 = await this.#getMovieAlternatives(test)
+    // const test = await this.#buildMovieAlternativesURLs(cinemaLink)
+    const test2 = await this.#getMovieAlternatives(cinemaLink)
   }
 
   /**
@@ -172,16 +172,25 @@ export class Application {
   }
 
   /**
-   * Fetches the movie alternatives.
+   * Fetches the movie alternatives and formats the data.
    *
-   * @param {<Array<string>>} urls - The URLs to fetch.
+   * @param {string} cinemaLink - The link to the cinema page.
    */
-  async #getMovieAlternatives (urls) {
-    console.log(urls[0])
+  async #getMovieAlternatives (cinemaLink) {
+    // Build URLs to fetch.
+    const urls = await this.#buildMovieAlternativesURLs(cinemaLink)
 
-    // Fetch the movie alternatives.
-    const response = await this.#webScraper.fetchURL(urls[0])
-    console.log(response)
+    // Fetch the movie alternatives and store them in the movieAlternatives array.
+    const movieAlternatives = []
+
+    const fetchPromises = urls.map(async (url) => {
+      const response = JSON.parse(await this.#webScraper.fetchURL(url))
+      movieAlternatives.push(response)
+    })
+    // Wait for all promises to resolve.
+    await Promise.all(fetchPromises)
+
+    console.log(movieAlternatives)
   }
 }
 
