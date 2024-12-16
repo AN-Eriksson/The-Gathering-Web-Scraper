@@ -61,7 +61,6 @@ export class Application {
 
   /**
    * Runs the application.
-   *    *
    *
    */
   async run () {
@@ -72,10 +71,8 @@ export class Application {
     const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
     const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
-    const availabilityCalendar = await this.#getAvailability(calendarLink)
-    console.table(availabilityCalendar)
-
-    this.#commonAvailableDays = this.#getCommonAvailability(availabilityCalendar)
+    // Get the common available days for all persons and store them in the field #commonAvailableDays.
+    this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
     console.log(this.#commonAvailableDays)
   }
 
@@ -108,16 +105,18 @@ export class Application {
   /**
    * Gets the common available days for all persons.
    *
-   * @param {Array<Array<string>>} availabilityCalendar - The availability calendar for each person.
+   * @param {Array<Array<string>>} calendarLink - The link to the calendar page.
    * @returns {Array<number>} - An array of indices representing the common available days.
    */
-  #getCommonAvailability (availabilityCalendar) {
+  async #getCommonAvailability (calendarLink) {
     const daysInCalendar = 3
     const commonAvailableDays = []
 
-    // Iterates over each day and checks if all persons are available that day.
-    // If so, the day index is pushed to the commonDays array.
+    // Get the availability calendar for each person as an array of arrays.
+    const availabilityCalendar = await this.#getAvailability(calendarLink)
 
+    // Iterates over each day and checks if all persons are available that day.
+    // If so, the day index is pushed to the commonAvailableDays array.
     for (let dayIndex = 0; dayIndex < daysInCalendar; dayIndex++) {
       if (availabilityCalendar.every(personDays => personDays[dayIndex].toLowerCase() === 'ok')) {
         commonAvailableDays.push(dayIndex)

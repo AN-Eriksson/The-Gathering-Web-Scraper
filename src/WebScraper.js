@@ -10,23 +10,6 @@ import { JSDOM } from 'jsdom'
  * Encapsulates a Web scraper.
  */
 export class WebScraper {
-  // /**
-  //  * Extracts links from a given URL.
-  //  *
-  //  * @param {string} url - The URL to scrape.
-  //  * @returns {string[]} - The unique extracted links.
-  //  */
-  // async extractLinks (url) {
-  //   const html = await this.#getHtml(url)
-
-  //   const dom = new JSDOM(html)
-
-  //   const links = Array.from(dom.window.document.querySelectorAll('a'))
-  //     .map(link => link.href)
-
-  //   return [...new Set(links)].sort()
-  // }
-
   /**
    * Scrapes from a given URL and selector.
    *
