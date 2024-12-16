@@ -18,7 +18,7 @@ export class WebScraper {
    * @returns {string[]} - The scraped content.
    */
   async scrape (url, selector) {
-    const html = await this.#getHtml(url)
+    const html = await this.fetchURL(url)
 
     const dom = new JSDOM(html)
 
@@ -31,7 +31,7 @@ export class WebScraper {
    * @param {string} url - The URL to scrape.
    * @returns {string} - The HTML content of the URL.
    */
-  async #getHtml (url) {
+  async fetchURL (url) {
     const response = await fetch(url)
 
     if (!response.ok) {

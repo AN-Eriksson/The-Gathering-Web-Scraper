@@ -74,6 +74,10 @@ export class Application {
     // Get the common available days for all persons and store them in the field #commonAvailableDays.
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
     console.log(this.#commonAvailableDays)
+
+    // EXPERIMENT WITH CINEMA
+
+    const test = this.#getMovieAlternatives(cinemaLink)
   }
 
   /**
@@ -135,6 +139,33 @@ export class Application {
     })
 
     return dayNames
+  }
+
+  /**
+   *
+   * @param cinemaLink
+   */
+  async #getMovieAlternatives (cinemaLink) {
+    // Mapping of day names to numbers.
+    const dayMappingKey = {
+      Friday: '05',
+      Saturday: '06',
+      Sunday: '07'
+    }
+    // Build the URLs to fetch for each common available day.
+    const urlsWithDay = this.#commonAvailableDays.map(day => {
+      const dayNumber = dayMappingKey[day]
+      return new URL(`check?day=${dayNumber}`, cinemaLink).href
+    })
+
+    // Complete the URLs with movie alternatives 01-03.
+    const urlsWithDayAndMovie = []
+
+    urlsWithDay.forEach(url => {
+      for (let i = 1; i <= 3; i++) {
+        urlsWithDayAndMovie.push(`${url}&movie=0${i}`)
+      }
+    })
   }
 }
 
