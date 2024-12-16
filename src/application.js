@@ -106,7 +106,7 @@ export class Application {
    * Gets the common available days for all persons.
    *
    * @param {Array<Array<string>>} calendarLink - The link to the calendar page.
-   * @returns {Array<number>} - An array of indices representing the common available days.
+   * @returns {Array<string>} - An array containing the common available days as strings.
    */
   async #getCommonAvailability (calendarLink) {
     const daysInCalendar = 3
@@ -123,7 +123,18 @@ export class Application {
       }
     }
 
-    return commonAvailableDays
+    // Maps the day indices to day names.
+    const dayNames = commonAvailableDays.map((dayIndex) => {
+      if (dayIndex === 0) {
+        return 'Friday'
+      } else if (dayIndex === 1) {
+        return 'Saturday'
+      } else if (dayIndex === 2) {
+        return 'Sunday'
+      }
+    })
+
+    return dayNames
   }
 }
 
