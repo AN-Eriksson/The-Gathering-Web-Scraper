@@ -29,7 +29,7 @@ export class WebScraper {
    * Gets the HTML content of a given URL.
    *
    * @param {string} url - The URL to scrape.
-   * @returns {string} - The HTML content of the URL.
+   * @returns {Promise<string>} - The HTML content of the URL.
    */
   async fetchURL (url) {
     const response = await fetch(url)

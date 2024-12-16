@@ -73,11 +73,11 @@ export class Application {
 
     // Get the common available days for all persons and store them in the field #commonAvailableDays.
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
-    console.log(this.#commonAvailableDays)
 
     // EXPERIMENT WITH CINEMA
 
-    const test = this.#getMovieAlternatives(cinemaLink)
+    const test = await this.#buildMovieAlternativesURLs(cinemaLink)
+    const test2 = await this.#getMovieAlternatives(test)
   }
 
   /**
@@ -142,30 +142,46 @@ export class Application {
   }
 
   /**
+   * Builds an array of URLs to fetch for each common available day and movie alternative.
    *
-   * @param cinemaLink
+   * @param {string} cinemaLink - The link to the cinema page.
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of URLs to fetch.
    */
-  async #getMovieAlternatives (cinemaLink) {
+  async #buildMovieAlternativesURLs (cinemaLink) {
     // Mapping of day names to numbers.
     const dayMappingKey = {
       Friday: '05',
       Saturday: '06',
       Sunday: '07'
     }
-    // Build the URLs to fetch for each common available day.
-    const urlsWithDay = this.#commonAvailableDays.map(day => {
-      const dayNumber = dayMappingKey[day]
-      return new URL(`check?day=${dayNumber}`, cinemaLink).href
-    })
 
-    // Complete the URLs with movie alternatives 01-03.
-    const urlsWithDayAndMovie = []
+    // Build the URLs to fetch for each common available day and movie alternatives 1-3.
+    const urls = []
 
-    urlsWithDay.forEach(url => {
-      for (let i = 1; i <= 3; i++) {
-        urlsWithDayAndMovie.push(`${url}&movie=0${i}`)
+    this.#commonAvailableDays.forEach(day => {
+      for (let movie = 1; movie <= 3; movie++) {
+        const url = new URL(cinemaLink)
+        url.pathname += '/check'
+        url.searchParams.set('day', dayMappingKey[day])
+        url.searchParams.set('movie', movie.toString().padStart(2, '0'))
+        urls.push(url.href)
       }
     })
+
+    return urls
+  }
+
+  /**
+   * Fetches the movie alternatives.
+   *
+   * @param {<Array<string>>} urls - The URLs to fetch.
+   */
+  async #getMovieAlternatives (urls) {
+    console.log(urls[0])
+
+    // Fetch the movie alternatives.
+    const response = await this.#webScraper.fetchURL(urls[0])
+    console.log(response)
   }
 }
 
