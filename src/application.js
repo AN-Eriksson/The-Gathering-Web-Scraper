@@ -38,7 +38,7 @@ export class Application {
    *
    * @type {Array<object>}
    */
-  #movieAlternatives
+  #showAlternatives
 
   /**
    * Initializes an instance of the application.
@@ -81,9 +81,9 @@ export class Application {
     // Get the common available days for all persons and store them in the field #commonAvailableDays.
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
 
-    // Get the movie alternatives for the common available days and store them in the field #movieAlternatives.
-    this.#movieAlternatives = await this.#checkMovieAvailability(cinemaLink)
-    console.table(this.#movieAlternatives)
+    // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
+    this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
+    console.table(this.#showAlternatives)
   }
 
   /**
@@ -162,7 +162,7 @@ export class Application {
       Sunday: '07'
     }
 
-    // Build the URLs to fetch for each common available day and movie alternatives 1-3.
+    // Build the URLs to fetch for each common available day and movie alternatives.
     const urls = []
 
     this.#commonAvailableDays.forEach(day => {
@@ -223,16 +223,17 @@ export class Application {
       }
     }
 
-    return await this.mapMovieNames(availableShowings, moviesShown)
+    return this.#mapMovieAndDayName(availableShowings, moviesShown)
   }
 
   /**
    * Maps the movie names to the movie alternatives.
    *
-   * @param availableShowings
-   * @param moviesShown
+   * @param {Array<object>} availableShowings - The available showings.
+   * @param {Array<string>} moviesShown - The movies shown.
+   * @returns {Promise<Array<object>>} - A promise that resolves to an array of objects containing the mapped movie alternatives.
    */
-  async mapMovieNames (availableShowings, moviesShown) {
+  #mapMovieAndDayName (availableShowings, moviesShown) {
     // Create a key-value pair of movie titles and indices to match the movie alternatives.
     const movieTitleKey = {}
 
@@ -241,19 +242,22 @@ export class Application {
       movieTitleKey[paddedIndex] = movie
     })
 
-    // Map the movie names to the movie alternatives.
+    // Map the movie names to the showings array.
     availableShowings.forEach((movie) => {
       movie.movie = movieTitleKey[movie.movie]
+    })
+
+    // Map the day names to the showings array.
+    const dayRemapKey = {
+      '05': 'Friday',
+      '06': 'Saturday',
+      '07': 'Sunday'
+    }
+
+    availableShowings.forEach((movie) => {
+      movie.day = dayRemapKey[movie.day]
     })
 
     return availableShowings
   }
 }
-
-// SCRAPE AVAILABLE MOVIES
-
-// SCRAPE RESTAURANT
-
-// ANALYZE DATA
-
-// OUTPUT PROPOSAL
