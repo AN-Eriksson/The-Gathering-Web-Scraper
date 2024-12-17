@@ -18,25 +18,28 @@ export class WebScraper {
    * @returns {string[]} - The scraped content.
    */
   async scrape (url, selector) {
-    const html = await this.fetchURL(url)
+    const response = await this.fetchURL(url)
 
-    const dom = new JSDOM(html)
+    const dom = new JSDOM(await response.text())
 
     return dom.window.document.querySelectorAll(selector)
   }
 
   /**
-   * Gets the HTML content of a given URL.
+   * Fetches the URL and returns the response.
+   * If an optional options object is provided, it will be passed to the fetch function.
    *
    * @param {string} url - The URL to scrape.
-   * @returns {Promise<string>} - The HTML content of the URL.
+   * @param {object} options - The options to pass to the fetch function.
+   * @throws {Error} - If the response status is not ok.
+   * @returns {Promise<object>} - A promise that resolves with the response object.
    */
-  async fetchURL (url) {
-    const response = await fetch(url)
+  async fetchURL (url, options = {}) {
+    const response = await fetch(url, options)
 
     if (!response.ok) {
       throw new Error(`Failed to fetch page: ${response.status}`)
     }
-    return response.text()
+    return response
   }
 }

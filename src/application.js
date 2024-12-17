@@ -84,6 +84,11 @@ export class Application {
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
     console.table(this.#showAlternatives)
+
+    // Get the restaurant.
+
+    const response = await this.#webScraper.fetchURL(restaurantLink)
+    // console.log(await response.text())
   }
 
   /**
@@ -205,8 +210,10 @@ export class Application {
     const movieAlternatives = []
 
     const fetchPromises = urls.map(async (url) => {
-      const response = JSON.parse(await this.#webScraper.fetchURL(url))
-      movieAlternatives.push(response)
+      const response = await this.#webScraper.fetchURL(url)
+      const text = await response.text()
+      const json = JSON.parse(text)
+      movieAlternatives.push(json)
     })
     // Wait for all promises to resolve.
     await Promise.all(fetchPromises)
