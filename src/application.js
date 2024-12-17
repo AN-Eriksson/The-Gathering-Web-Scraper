@@ -34,6 +34,13 @@ export class Application {
   #commonAvailableDays
 
   /**
+   * The movie alternatives for the common available days.
+   *
+   * @type {Array<object>}
+   */
+  #movieAlternatives
+
+  /**
    * Initializes an instance of the application.
    *
    * @param {string} url - The URL to scrape.
@@ -74,10 +81,9 @@ export class Application {
     // Get the common available days for all persons and store them in the field #commonAvailableDays.
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
 
-    // EXPERIMENT WITH CINEMA
-
-    // const test = await this.#buildMovieAlternativesURLs(cinemaLink)
-    const test2 = await this.#getMovieAlternatives(cinemaLink)
+    // Get the movie alternatives for the common available days and store them in the field #movieAlternatives.
+    this.#movieAlternatives = await this.#checkMovieAvailability(cinemaLink)
+    console.table(this.#movieAlternatives)
   }
 
   /**
@@ -145,9 +151,10 @@ export class Application {
    * Builds an array of URLs to fetch for each common available day and movie alternative.
    *
    * @param {string} cinemaLink - The link to the cinema page.
+   * @param {number} movieQuantity - The number of movies shown at the cinema.
    * @returns {Promise<Array<string>>} - A promise that resolves to an array of URLs to fetch.
    */
-  async #buildMovieAlternativesURLs (cinemaLink) {
+  async #buildMovieAlternativesURLs (cinemaLink, movieQuantity) {
     // Mapping of day names to numbers.
     const dayMappingKey = {
       Friday: '05',
@@ -159,7 +166,7 @@ export class Application {
     const urls = []
 
     this.#commonAvailableDays.forEach(day => {
-      for (let movie = 1; movie <= 3; movie++) {
+      for (let movie = 1; movie <= movieQuantity; movie++) {
         const url = new URL(cinemaLink)
         url.pathname += '/check'
         url.searchParams.set('day', dayMappingKey[day])
@@ -172,14 +179,27 @@ export class Application {
   }
 
   /**
+   * Fetches the numbers of movies and titles shown at the cinema.
+   *
+   * @param {string } cinemaLink - The link to the cinema page.
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of strings containing the movie
+   */
+  async getShownMovies (cinemaLink) {
+    return Array.from(await this.#webScraper.scrape(cinemaLink, '#movie option[value]')).map(movie => movie.textContent)
+  }
+
+  /**
    * Fetches the movie alternatives.
    *
    * @param {string} cinemaLink - The link to the cinema page.
-   * @returns {Promise<Array<object>>} - A promise that resolves to an array of objects containing the movie alternatives.
+   * @returns {Promise<Array<object>>} - A promise that resolves to an array of objects containing the available movie alternatives.
    */
-  async #getMovieAlternatives (cinemaLink) {
+  async #checkMovieAvailability (cinemaLink) {
+    // Scrape the number of movies and titles shown at the cinema.
+    const moviesShown = await this.getShownMovies(cinemaLink)
+
     // Build URLs to fetch.
-    const urls = await this.#buildMovieAlternativesURLs(cinemaLink)
+    const urls = await this.#buildMovieAlternativesURLs(cinemaLink, moviesShown.length)
 
     // Fetch the movie alternatives and store them in the movieAlternatives array.
     const movieAlternatives = []
@@ -192,17 +212,41 @@ export class Application {
     await Promise.all(fetchPromises)
 
     // Filter out the movie alternatives that are available.
-    const availableMovies = []
+    const availableShowings = []
 
     for (const movie of movieAlternatives) {
       for (const show of movie) {
         if (show.status === 1) {
           const { status, ...showWithoutStatus } = show // Object destructuring to remove the status property.
-          availableMovies.push(showWithoutStatus)
+          availableShowings.push(showWithoutStatus)
         }
       }
     }
-    return availableMovies
+
+    return await this.mapMovieNames(availableShowings, moviesShown)
+  }
+
+  /**
+   * Maps the movie names to the movie alternatives.
+   *
+   * @param availableShowings
+   * @param moviesShown
+   */
+  async mapMovieNames (availableShowings, moviesShown) {
+    // Create a key-value pair of movie titles and indices to match the movie alternatives.
+    const movieTitleKey = {}
+
+    moviesShown.forEach((movie, index) => {
+      const paddedIndex = (index + 1).toString().padStart(2, '0')
+      movieTitleKey[paddedIndex] = movie
+    })
+
+    // Map the movie names to the movie alternatives.
+    availableShowings.forEach((movie) => {
+      movie.movie = movieTitleKey[movie.movie]
+    })
+
+    return availableShowings
   }
 }
 
