@@ -87,8 +87,27 @@ export class Application {
 
     // Get the restaurant.
 
-    const response = await this.#webScraper.fetchURL(restaurantLink)
-    // console.log(await response.text())
+    ///////////////////////////////////////////
+
+    // POST 1
+    const settings = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        username: 'zeke',
+        password: 'coys',
+        submit: 'login'
+      })
+    }
+    // HARDCODED URL, CHANGE TO MODIFIED RESTAURANT LINK
+    const response = await this.#webScraper.fetchURL('https://courselab.lnu.se/scraper-site-1/dinner/login', settings)
+    // Extract the cookie from the response.
+    const cookie = response.headers.getSetCookie()[0]
+    const redirectURL = response.url
+
+    /////////////////////////////////////////////
   }
 
   /**
