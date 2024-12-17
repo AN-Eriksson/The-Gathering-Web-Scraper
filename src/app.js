@@ -19,14 +19,14 @@ try {
   console.error(error.message)
 }
 
-try {
-  console.log('Scraping site 2')
-  // The URL to scrape.
-  const url2 = 'https://courselab.lnu.se/scraper-site-2/'
+// try {
+//   console.log('Scraping site 2')
+//   // The URL to scrape.
+//   const url2 = 'https://courselab.lnu.se/scraper-site-2/'
 
-  // Run the application.
-  const application = new Application(url2)
-  await application.run()
-} catch (error) {
-  console.error(error.message)
-}
+//   // Run the application.
+//   const application = new Application(url2)
+//   await application.run()
+// } catch (error) {
+//   console.error(error.message)
+// }

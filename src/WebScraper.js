@@ -37,7 +37,8 @@ export class WebScraper {
   async fetchURL (url, options = {}) {
     const response = await fetch(url, options)
 
-    if (response.redirected) {
+    // If the response is a redirect, return the response.
+    if (response.status === 302) {
       return response
     }
 

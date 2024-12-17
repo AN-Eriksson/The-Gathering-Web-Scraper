@@ -87,11 +87,24 @@ export class Application {
 
     // Get the restaurant.
 
-    ///////////////////////////////////////////
+    /// ////////////////////////////////////////
 
     // POST 1
-    const settings = {
+    await this.checkRestaurantAvailability(restaurantLink)
+
+    /// //////////////////////////////////////////
+  }
+
+  /**
+   * Checks the availability of the restaurant.
+   *
+   * @param {string} restaurantLink - The link to the restaurant page.
+   */
+  async checkRestaurantAvailability (restaurantLink) {
+    // POST request settings to pass as argument to the fetch function.
+    const fetchPostOptions = {
       method: 'POST',
+      redirect: 'manual',
       headers: {
         'Content-Type': 'application/json'
       },
@@ -101,13 +114,33 @@ export class Application {
         submit: 'login'
       })
     }
-    // HARDCODED URL, CHANGE TO MODIFIED RESTAURANT LINK
-    const response = await this.#webScraper.fetchURL('https://courselab.lnu.se/scraper-site-1/dinner/login', settings)
-    // Extract the cookie from the response.
-    const cookie = response.headers.getSetCookie()[0]
-    const redirectURL = response.url
 
-    /////////////////////////////////////////////
+    // Append the login path to the restaurant link.
+    const url = new URL(restaurantLink)
+    url.pathname += 'login'
+
+    // Send the POST request to the restaurant login page.
+    const response = await this.#webScraper.fetchURL(url, fetchPostOptions)
+
+    // Extract the cookie from the response.
+    const setCookieHeader = response.headers.getSetCookie()[0]
+    const cookie = setCookieHeader.split(';')[0]
+
+    // Extract the Location header from the response and append it to the url.
+    const locationHeader = response.headers.get('Location')
+    const redirectURL = new URL(locationHeader, url).href
+
+    // Attach the cookie to the GET request settings.
+    const fetchGetOptions = {
+      method: 'GET',
+      headers: {
+        Cookie: cookie
+      }
+    }
+
+    // Send the GET request to the redirect URL.
+    const getResponse = await this.#webScraper.fetchURL(redirectURL, fetchGetOptions)
+    console.log(getResponse)
   }
 
   /**
