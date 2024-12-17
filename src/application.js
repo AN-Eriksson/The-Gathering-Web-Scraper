@@ -72,7 +72,7 @@ export class Application {
    */
   async run () {
     // Get the links from the first page.
-    const firstPageLinks = await Array.from(await this.#webScraper.scrape(this.#url, 'a')).map(link => link.href)
+    const firstPageLinks = Array.from(await this.#webScraper.scrape(this.#url, 'a')).map(link => link.href)
 
     const calendarLink = firstPageLinks.find(link => link.includes('calendar'))
     const cinemaLink = firstPageLinks.find(link => link.includes('cinema'))
@@ -227,7 +227,7 @@ export class Application {
   }
 
   /**
-   * Maps the movie names to the movie alternatives.
+   * Maps the movie and day names to the available showings.
    *
    * @param {Array<object>} availableShowings - The available showings.
    * @param {Array<string>} moviesShown - The movies shown.
