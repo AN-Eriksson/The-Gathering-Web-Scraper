@@ -94,13 +94,25 @@ export class Application {
 
     // Get available tables for the common available days and store them in the field #availableTables.
     this.#availableTables = await this.#checkRestaurantAvailability(restaurantLink)
+
+    console.log('commonAvailableDays', this.#commonAvailableDays)
+    console.log('showAlternatives', this.#showAlternatives)
+    console.log('availableTables', this.#availableTables)
+  }
+
+  /**
+   *
+   */
+  #createSuggestions () {
+    // Look at each show alternative and check if there is a restaurant table available 2h after the movie ends.
+
   }
 
   /**
    * Checks the availability of the restaurant based on the common available days.
    *
    * @param {string} restaurantLink - The link to the restaurant page.
-   * @returns {Promise<Array<string>>} - A promise that resolves to an array of available tables filtered by the common available days.
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of objects containing the available tables as strings.
    */
   async #checkRestaurantAvailability (restaurantLink) {
     // Get the available tables for the restaurant.
@@ -124,7 +136,10 @@ export class Application {
       const formattedEndTime = `${endTime}:00`
 
       const object = {
-        [fullDayName]: `${formattedStartTime} - ${formattedEndTime}`
+        // [fullDayName]: `${formattedStartTime} - ${formattedEndTime}`
+        day: fullDayName,
+        startTime: formattedStartTime,
+        endTime: formattedEndTime
       }
 
       return object
@@ -132,8 +147,7 @@ export class Application {
 
     // Filter out the available tables that are not on the common available days.
     const filteredAvailableTables = formattedAvailableTables.filter(table => {
-      const day = Object.keys(table)[0]
-      return this.#commonAvailableDays.includes(day)
+      return this.#commonAvailableDays.includes(table.day)
     })
 
     return filteredAvailableTables

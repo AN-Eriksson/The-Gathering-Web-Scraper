@@ -7,6 +7,8 @@
 
 import { Application } from './application.js'
 
+// ADD COMMAND LINE ARGUMENT HANDLING
+
 try {
   console.log('Scraping site 1')
   // The URL to scrape.
