@@ -90,7 +90,7 @@ export class Application {
 
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
-    console.table(this.#showAlternatives)
+    // console.table(this.#showAlternatives)
 
     // Get available tables for the common available days and store them in the field #availableTables.
     this.#availableTables = await this.#checkRestaurantAvailability(restaurantLink)
@@ -100,11 +100,43 @@ export class Application {
    * Checks the availability of the restaurant based on the common available days.
    *
    * @param {string} restaurantLink - The link to the restaurant page.
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of available tables filtered by the common available days.
    */
   async #checkRestaurantAvailability (restaurantLink) {
     // Get the available tables for the restaurant.
     const availableTables = await this.#getRestaurantAvailability(restaurantLink)
-    console.table(availableTables)
+
+    // Convert the available tables to a more readable format by mapping the days to full day names and formatting the time.
+    const daysMap = {
+      fri: 'Friday',
+      sat: 'Saturday',
+      sun: 'Sunday'
+    }
+
+    const formattedAvailableTables = availableTables.map(table => {
+      const day = table.slice(0, 3)
+      const startTime = table.slice(3, 5)
+      const endTime = table.slice(5, 7)
+
+      const fullDayName = daysMap[day]
+
+      const formattedStartTime = `${startTime}:00`
+      const formattedEndTime = `${endTime}:00`
+
+      const object = {
+        [fullDayName]: `${formattedStartTime} - ${formattedEndTime}`
+      }
+
+      return object
+    })
+
+    // Filter out the available tables that are not on the common available days.
+    const filteredAvailableTables = formattedAvailableTables.filter(table => {
+      const day = Object.keys(table)[0]
+      return this.#commonAvailableDays.includes(day)
+    })
+
+    return filteredAvailableTables
   }
 
   /**
