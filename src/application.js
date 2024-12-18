@@ -90,22 +90,51 @@ export class Application {
 
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
-    // console.table(this.#showAlternatives)
 
     // Get available tables for the common available days and store them in the field #availableTables.
     this.#availableTables = await this.#checkRestaurantAvailability(restaurantLink)
 
-    console.log('commonAvailableDays', this.#commonAvailableDays)
-    console.log('showAlternatives', this.#showAlternatives)
-    console.log('availableTables', this.#availableTables)
+    // console.log('commonAvailableDays', this.#commonAvailableDays)
+    // console.log('showAlternatives', this.#showAlternatives)
+    // console.log('availableTables', this.#availableTables)
+
+    const suggestions = this.#createSuggestions()
+    suggestions.forEach(suggestion => {
+      console.log(suggestion.table)
+    })
   }
 
   /**
+   * Creates suggestions based on the available tables and show alternatives.
    *
+   * @returns {Array<object>} - An array of objects containing the show and an available table for after the show.
    */
   #createSuggestions () {
     // Look at each show alternative and check if there is a restaurant table available 2h after the movie ends.
+    const suggestions = []
 
+    this.#showAlternatives.forEach(show => {
+      const showEndTime = parseInt(show.time) + 2
+
+      // Filter the available tables based on the showEndTime
+      const availableTables = this.#availableTables.filter(table => {
+        const tableStartTime = parseInt(table.startTime)
+        return tableStartTime >= showEndTime
+      })
+
+      // Add the show and the first available table to the suggestions array.
+      if (availableTables.length > 0) {
+        suggestions.push({
+          show,
+          table: {
+            startTime: availableTables[0].startTime,
+            endTime: availableTables[0]
+          }
+
+        })
+      }
+    })
+    return suggestions
   }
 
   /**
