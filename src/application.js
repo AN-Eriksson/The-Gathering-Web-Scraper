@@ -79,6 +79,7 @@ export class Application {
    */
   async run () {
     // Get the links from the first page.
+    console.log('Scraping links..')
     const firstPageLinks = Array.from(await this.#webScraper.scrape(this.#url, 'a')).map(link => link.href)
 
     const calendarLink = firstPageLinks.find(link => link.includes('calendar'))
@@ -86,21 +87,24 @@ export class Application {
     const restaurantLink = firstPageLinks.find(link => link.includes('dinner'))
 
     // Get the common available days for all persons and store them in the field #commonAvailableDays.
+    console.log('Scraping available days..')
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
 
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
+    console.log('Scraping showtimes..')
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
 
     // Get available tables for the common available days and store them in the field #availableTables.
+    console.log('Scraping possible reservations..')
     this.#availableTables = await this.#checkRestaurantAvailability(restaurantLink)
 
-    // console.log('commonAvailableDays', this.#commonAvailableDays)
-    // console.log('showAlternatives', this.#showAlternatives)
-    // console.log('availableTables', this.#availableTables)
-
+    // Create and log the suggestions.
+    console.log('\n')
+    console.log('Suggestions')
+    console.log('------------')
     const suggestions = this.#createSuggestions()
     suggestions.forEach(suggestion => {
-      console.log(suggestion.table)
+      console.log(`* On ${suggestion.show.day}, "${suggestion.show.movie}" begins at ${suggestion.show.time}, and there is a free table to book between ${suggestion.table.startTime} and ${suggestion.table.endTime}.`)
     })
   }
 
@@ -128,7 +132,7 @@ export class Application {
           show,
           table: {
             startTime: availableTables[0].startTime,
-            endTime: availableTables[0]
+            endTime: availableTables[0].endTime
           }
 
         })
