@@ -41,6 +41,13 @@ export class Application {
   #showAlternatives
 
   /**
+   * The available tables for the common available days.
+   *
+   * @type {Array<string>}
+   */
+  #availableTables
+
+  /**
    * Initializes an instance of the application.
    *
    * @param {string} url - The URL to scrape.
@@ -85,22 +92,28 @@ export class Application {
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
     console.table(this.#showAlternatives)
 
-    // Get the restaurant.
+    // Get available tables for the common available days and store them in the field #availableTables.
+    this.#availableTables = await this.#checkRestaurantAvailability(restaurantLink)
+  }
 
-    /// ////////////////////////////////////////
-
-    // POST 1
-    await this.checkRestaurantAvailability(restaurantLink)
-
-    /// //////////////////////////////////////////
+  /**
+   * Checks the availability of the restaurant based on the common available days.
+   *
+   * @param {string} restaurantLink - The link to the restaurant page.
+   */
+  async #checkRestaurantAvailability (restaurantLink) {
+    // Get the available tables for the restaurant.
+    const availableTables = await this.#getRestaurantAvailability(restaurantLink)
+    console.table(availableTables)
   }
 
   /**
    * Checks the availability of the restaurant.
    *
    * @param {string} restaurantLink - The link to the restaurant page.
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of available tables.
    */
-  async checkRestaurantAvailability (restaurantLink) {
+  async #getRestaurantAvailability (restaurantLink) {
     // POST request settings to pass as argument to the fetch function.
     const fetchPostOptions = {
       method: 'POST',
@@ -139,8 +152,7 @@ export class Application {
     }
 
     // Scrape the restaurant page for available tables.
-    const restaurantTables = Array.from(await this.#webScraper.scrape(redirectURL, 'input[value]', fetchGetOptions))
-    console.log(restaurantTables)
+    return Array.from(await this.#webScraper.scrape(redirectURL, 'p input[value]', fetchGetOptions)).map(table => table.value)
   }
 
   /**
@@ -241,7 +253,7 @@ export class Application {
    * @param {string } cinemaLink - The link to the cinema page.
    * @returns {Promise<Array<string>>} - A promise that resolves to an array of strings containing the movie
    */
-  async getShownMovies (cinemaLink) {
+  async #getShownMovies (cinemaLink) {
     return Array.from(await this.#webScraper.scrape(cinemaLink, '#movie option[value]')).map(movie => movie.textContent)
   }
 
@@ -253,7 +265,7 @@ export class Application {
    */
   async #checkMovieAvailability (cinemaLink) {
     // Scrape the number of movies and titles shown at the cinema.
-    const moviesShown = await this.getShownMovies(cinemaLink)
+    const moviesShown = await this.#getShownMovies(cinemaLink)
 
     // Build URLs to fetch.
     const urls = await this.#buildMovieAlternativesURLs(cinemaLink, moviesShown.length)
