@@ -15,10 +15,11 @@ export class WebScraper {
    *
    * @param {string} url - The URL to scrape.
    * @param {string} selector - The selector to use.
+   * @param {object} options - The options to pass to the fetch function.
    * @returns {string[]} - The scraped content.
    */
-  async scrape (url, selector) {
-    const response = await this.fetchURL(url)
+  async scrape (url, selector, options = {}) {
+    const response = await this.fetchURL(url, options)
 
     const dom = new JSDOM(await response.text())
 

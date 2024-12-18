@@ -138,9 +138,9 @@ export class Application {
       }
     }
 
-    // Send the GET request to the redirect URL.
-    const getResponse = await this.#webScraper.fetchURL(redirectURL, fetchGetOptions)
-    console.log(getResponse)
+    // Scrape the restaurant page for available tables.
+    const restaurantTables = Array.from(await this.#webScraper.scrape(redirectURL, 'input[value]', fetchGetOptions))
+    console.log(restaurantTables)
   }
 
   /**
@@ -151,7 +151,7 @@ export class Application {
    */
   async #getAvailability (calendarLink) {
     // Get the links from the calendar page.
-    let calendarPageLinks = await Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
+    let calendarPageLinks = Array.from(await this.#webScraper.scrape(calendarLink, 'a')).map(link => link.href)
 
     // Construct absolute links to each persons calendar.
     calendarPageLinks = calendarPageLinks.map(link => new URL(link, calendarLink).href)
@@ -160,7 +160,7 @@ export class Application {
     const availabilityCalendar = []
 
     const availabilityPromises = calendarPageLinks.map(async (link) => {
-      const availableDays = await Array.from(await this.#webScraper.scrape(link, 'td')).map(day => day.textContent)
+      const availableDays = Array.from(await this.#webScraper.scrape(link, 'td')).map(day => day.textContent)
       availabilityCalendar.push(availableDays)
     })
 
