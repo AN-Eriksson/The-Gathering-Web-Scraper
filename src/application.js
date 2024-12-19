@@ -92,6 +92,7 @@ export class Application {
 
     if (this.#commonAvailableDays.length === 0) {
       throw new Error('No common available days')
+    }
 
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
     console.log('Scraping showtimes..')
