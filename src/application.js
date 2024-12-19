@@ -287,8 +287,8 @@ export class Application {
         return 'Friday'
       } else if (dayIndex === 1) {
         return 'Saturday'
-      } else if (dayIndex === 2) {
-        return 'Sunday'
+      } else {
+        return 'Sunday' // dayIndex === 2
       }
     })
 
