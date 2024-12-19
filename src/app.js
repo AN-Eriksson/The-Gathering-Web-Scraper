@@ -7,28 +7,16 @@
 
 import { Application } from './application.js'
 
-// ADD COMMAND LINE ARGUMENT HANDLING
-
 try {
-  console.log('Scraping site 1')
-  // The URL to scrape.
-  const url1 = 'https://courselab.lnu.se/scraper-site-1/'
+  // Parse command line argument for URL.
+  const url = process.argv[2]
+  if (!url) {
+    throw new Error('No URL provided')
+  }
 
-  // Run the application.
-  const application = new Application(url1)
+  // Initialize the application and run it.
+  const application = new Application(url)
   await application.run()
 } catch (error) {
   console.error(error.message)
 }
-
-// try {
-//   console.log('Scraping site 2')
-//   // The URL to scrape.
-//   const url2 = 'https://courselab.lnu.se/scraper-site-2/'
-
-//   // Run the application.
-//   const application = new Application(url2)
-//   await application.run()
-// } catch (error) {
-//   console.error(error.message)
-// }
