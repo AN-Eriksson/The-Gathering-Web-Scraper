@@ -90,6 +90,9 @@ export class Application {
     console.log('Scraping available days..')
     this.#commonAvailableDays = await this.#getCommonAvailability(calendarLink)
 
+    if (this.#commonAvailableDays.length === 0) {
+      throw new Error('No common available days')
+
     // Get the show (day, time and movie) alternatives for the common available days and store them in the field #showAlternatives.
     console.log('Scraping showtimes..')
     this.#showAlternatives = await this.#checkMovieAvailability(cinemaLink)
@@ -169,7 +172,6 @@ export class Application {
       const formattedEndTime = `${endTime}:00`
 
       const object = {
-        // [fullDayName]: `${formattedStartTime} - ${formattedEndTime}`
         day: fullDayName,
         startTime: formattedStartTime,
         endTime: formattedEndTime
