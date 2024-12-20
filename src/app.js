@@ -1,6 +1,7 @@
 /**
  * The starting point of the application.
  *
+ * @module src/app
  * @author Andreas Eriksson <ae225ak@student.lnu.se>
  * @version 1.0.0
  */

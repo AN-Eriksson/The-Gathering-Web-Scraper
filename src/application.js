@@ -1,6 +1,7 @@
 /**
  * The application module.
  *
+ * @module src/application
  * @author Andreas Eriksson <ae225ak@student.lnu.se>
  * @version 1.0.0
  */
@@ -330,17 +331,17 @@ export class Application {
   }
 
   /**
-   * Fetches the numbers of movies and titles shown at the cinema.
+   * Fetches the movies shown at the cinema.
    *
    * @param {string } cinemaLink - The link to the cinema page.
-   * @returns {Promise<Array<string>>} - A promise that resolves to an array of strings containing the movie
+   * @returns {Promise<Array<string>>} - A promise that resolves to an array of strings containing the movie titles.
    */
   async #getShownMovies (cinemaLink) {
     return Array.from(await this.#webScraper.scrape(cinemaLink, '#movie option[value]')).map(movie => movie.textContent)
   }
 
   /**
-   * Fetches the movie alternatives.
+   * Checks the availability of the cinema based on the common available days.
    *
    * @param {string} cinemaLink - The link to the cinema page.
    * @returns {Promise<Array<object>>} - A promise that resolves to an array of objects containing the available movie alternatives.
