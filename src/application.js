@@ -6,7 +6,7 @@
  * @version 1.0.0
  */
 
-import { WebScraper } from './webScraper.js'
+import { WebScraper } from './WebScraper.js'
 import validator from 'validator'
 
 /**
